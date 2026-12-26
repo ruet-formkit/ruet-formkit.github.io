@@ -6,7 +6,7 @@
  *   <script src="layout.js" data-page="course-registration"></script>
  *
  * The data-page attribute must match one of the nav-link data-page values:
- *   course-registration | form-fillup | cgpa-calculator
+ *   course-registration | form-fillup | cgpa-calculator | index-generator
  */
 
 (function () {

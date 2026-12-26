@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Generator · RUET FormKit</title>
+<meta name="description" content="Create a lab report index with experiment and submission dates, remarks and a live A4 PDF preview.">
+<link rel="canonical" href="https://ruet-formkit.github.io/index-generator.html">
+<link rel="stylesheet" href="layout.css">
+<style>
+body{background:var(--toggle-bg);color:var(--brand-text);font:15px/1.5 'Plus Jakarta Sans',Arial,sans-serif}
+[data-theme=dark]{color-scheme:dark}
+#fk-header,#fk-footer{flex:none}
+main{width:min(1160px,94%);margin:32px auto 56px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font:700 clamp(26px,4vw,36px) 'Space Grotesk',Arial,sans-serif;letter-spacing:-1px}
+h2{font-size:17px}
+p,small{color:var(--nav-text);font-size:13px}
+.workspace{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);align-items:start;gap:24px;margin-top:24px}
+section{background:var(--sidebar-bg);border:1px solid var(--toggle-border);border-radius:18px;padding:20px}
+main button,input,textarea{font:inherit;color:inherit;border:1px solid var(--toggle-border);background:var(--sidebar-bg);border-radius:9px;padding:10px 12px}
+main button{cursor:pointer;font-size:14px;font-weight:700;color:var(--nav-active-text)}
+main button:hover{background:var(--nav-hover-bg)}
+#download{background:linear-gradient(110deg,#235ddd,#6740d8);color:white;border:0;padding:13px 20px}
+main button:disabled{opacity:.55}
+.entry{border-top:1px solid var(--toggle-border);margin-top:16px;padding-top:14px}
+.entry strong{font-size:14px}
+.remove{padding:4px 8px;border:0;color:var(--nav-text);font-size:13px}
+#clearAll,.remove:hover{color:#db4141}
+label{display:block;font-size:13px;font-weight:600;margin-top:12px;min-width:0}
+input,textarea{display:block;width:100%;min-width:0;margin-top:5px;font-size:16px;font-weight:400}
+textarea{resize:vertical;line-height:1.4;field-sizing:content;min-height:46px}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#add{width:100%;margin-top:18px;border:1px dashed var(--nav-active-text)}
+.preview{position:sticky;top:84px}
+#pages{margin-top:14px;max-height:calc(100vh - 210px);overflow:auto;background:#dae0ea;border-radius:8px;padding:12px}
+#pages svg{display:block;width:100%;box-shadow:0 2px 6px #10234522}
+#pages svg+svg{margin-top:14px}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.preview{position:static}#pages{max-height:80vh}section{padding:14px}main{margin-top:22px}}
+@media(max-width:410px){.dates{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<div id="fk-header"></div>
+<main>
+<div class="bar">
+ <div><h1>Index Generator</h1><p>Create an index for your lab report.</p></div>
+ <button id="download" disabled>↓ &nbsp;Download PDF</button>
+</div>
+<div class="workspace">
+<section>
+ <div class="bar"><h2>Experiments</h2><div class="bar"><button id="example">Load example</button><button id="clearAll">Clear All</button></div></div>
+ <div id="rows"></div>
+ <button id="add">＋ Add experiment</button>
+</section>
+<section class="preview">
+ <div class="bar"><h2>Live preview</h2><small id="count" aria-live="polite"></small></div>
+ <div id="pages" tabindex="0" aria-label="A4 index preview"></div>
+</section>
+</div>
+</main>
+<template id="entry">
+ <div class="entry">
+  <div class="bar"><strong></strong><button class="remove">Remove</button></div>
+  <label>Experiment name<textarea rows="2" placeholder="e.g. Compression test of a wooden block"></textarea></label>
+  <div class="dates"><label>Experiment date<input type="date" max="9999-12-31"></label>
+  <label>Submission date<input type="date" max="9999-12-31"></label></div>
+  <label>Remarks (optional)<textarea rows="1"></textarea></label>
+ </div>
+</template>
+<div id="fk-footer"></div>
+<script src="layout.js" data-page="index-generator"></script>
+<script src="index-offline.js"></script>
+<script src="index-pdf.js"></script>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const rows=get('rows'), pages=get('pages'), download=get('download');
+const example=[
+ ['Compression test of a wooden block','2026-07-18','2026-08-01'],
+ ['Hardness test of metal specimens','2026-08-01','2026-08-15'],
+ ['Compression test of a helical spring','2026-08-15','2026-08-05'],
+ ['Tensile test of mild steel specimen','2026-09-05','2026-09-19'],
+ ['Buckling test of a column','2026-09-19','2026-10-10']
+];
+const fields=row=>Array.from(row.querySelectorAll('textarea,input'));
+function refresh(){
+ Array.from(rows.children).forEach((row,i)=>{
+   row.querySelector('strong').textContent='Experiment '+(i+1);
+   row.querySelector('button').textContent=rows.children.length===1?'Clear':'Remove';
+ });
+ render();
+}
+function add(values=[]){
+ const row=get('entry').content.firstElementChild.cloneNode(true);
+ fields(row).forEach((el,i)=>el.value=values[i]||'');
+ row.querySelector('button').onclick=()=>{
+   row.remove();
+   if(!rows.children.length) add();
+   refresh();
+ };
+ rows.append(row);
+ return row;
+}
+get('add').onclick=()=>{const row=add();refresh();fields(row)[0].focus();};
+get('clearAll').onclick=()=>{
+ if([...rows.querySelectorAll('textarea,input')].some(el=>el.value) && !confirm('Clear all experiments, dates and remarks?')) return;
+ rows.replaceChildren();
+ const first=add();
+ refresh();
+ pages.scrollTop=0;
+ fields(first)[0].focus();
+};
+get('example').onclick=()=>{
+ if([...rows.querySelectorAll('textarea,input')].some(el=>el.value) && !confirm('Replace your entries with the five examples?')) return;
+ rows.replaceChildren();
+ example.forEach(add);
+ refresh();
+};
+rows.oninput=render;
+
+// Lay out in PDF points. Use the same drawing commands at preview and print scales.
+const W=595.276,H=841.89,edges=[72,106,273,365,451,W-72];
+let serifs;
+function fits(s,width){
+ let total=0;
+ for(const c of s){
+   total+=serifs[0].widths.get(c)?.width??1000;
+   if(total*12>width*1000)return false;
+ }
+ return true;
+}
+function wrap(text,width){
+ const lines=[];
+ for(const para of text.split('\n')){
+   let line='';
+   for(const word of para.trim().split(/\s+/)){
+     const next=line?line+' '+word:word;
+     if(fits(next,width)){line=next;continue;}
+     if(line) lines.push(line);
+     line='';
+     for(const char of word){
+       if(line && !fits(line+char,width)){lines.push(line);line='';}
+       line+=char;
+     }
+   }
+   lines.push(line);
+ }
+ return lines;
+}
+const date=s=>s.split('-').reverse().join('/');
+const header=[['Sl.','NO.'],['NAME OF THE','EXPERIMENT'],['EXPERIMENT','DATE'],['SUBMISSION','DATE'],['REMARKS']];
+function layout(){
+ const sheets=[[]];
+ let y=183;
+ for(const [i,row] of Array.from(rows.children).entries()){
+   const [name,start,end,note]=fields(row).map(el=>el.value);
+   const cells=[[String(i+1)],wrap(name.toUpperCase(),156),[date(start)],[date(end)],wrap(note,62)];
+   const length=Math.max(...cells.map(c=>c.length));
+   // Keep normal rows intact. Split only entries taller than a full page.
+   const capacity=Math.floor((H-72-183-8)/14);
+   for(let offset=0;offset<length;offset+=capacity){
+     const h=Math.max(36,8+14*Math.min(capacity,length-offset));
+     if(y+h>H-72){sheets.push([]);y=183;}
+     const part=cells.map(c=>c.slice(offset,offset+capacity));
+     part[0]=cells[0];
+     sheets.at(-1).push({cells:part,y,h});
+     y+=h;
+   }
+ }
+ return sheets;
+}
+function paint(sheet,line,text){
+ text('Index',W/2,104,36,true,false,W-144);
+ const bottom=sheet.at(-1).y+sheet.at(-1).h;
+ for(const x of edges)line(x,134,x,bottom);
+ for(const {cells,y,h} of [{cells:header,y:134,h:49},...sheet]){
+   line(72,y,W-72,y);
+   cells.forEach((lines,i)=>{
+     const left=i===1 && cells!==header;
+     const x=left?edges[i]+5:(edges[i]+edges[i+1])/2;
+     const width=edges[i+1]-edges[i]-(cells===header?6:10);
+     lines.forEach((s,j)=>text(s,x,y+h/2+4+(j-(lines.length-1)/2)*14,12,cells===header,left,width));
+   });
+ }
+ line(72,bottom,W-72,bottom);
+}
+function draw(sheet){
+ function element(tag,attrs){
+   const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+   return node;
+ }
+ const svg=element('svg',{viewBox:'0 0 '+W+' '+H,fill:'black','font-family':'IndexSerif, Times New Roman, serif','font-kerning':'none'});
+ svg.append(element('rect',{width:W,height:H,fill:'white'}));
+ paint(sheet,(x1,y1,x2,y2)=>svg.append(element('line',{x1,y1,x2,y2,stroke:'black','stroke-width':.55})),
+ (value,x,y,size,bold,left,maxWidth)=>{
+   if(!value)return;
+   const node=element('text',{x,y,'font-size':size,'font-weight':bold?700:400,'text-anchor':left?'start':'middle'});
+   node.textContent=value;
+   const advance=Array.from(value).reduce((sum,c)=>sum+(serifs[+bold].widths.get(c)?.width??1000),0)*size/1000;
+   if(advance>maxWidth){
+     node.setAttribute('textLength',maxWidth);
+     node.setAttribute('lengthAdjust','spacingAndGlyphs');
+   }
+   svg.append(node);
+ });
+ return svg;
+}
+function render(){
+ if(!serifs)return;
+ const sheets=layout();
+ pages.replaceChildren(...sheets.map(draw));
+ get('count').textContent='A4 · '+sheets.length+(sheets.length===1?' page':' pages');
+}
+download.onclick=async()=>{
+ download.disabled=true;
+ try{
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(await makePDF(layout()));
+   a.download='Lab-Index.pdf';a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ }catch(error){console.error(error);alert(error.message || 'PDF export failed.');}
+ finally{download.disabled=false;}
+};
+add();refresh();
+get('count').textContent='Loading fonts…';
+fetchSerifs().then(async fonts=>{
+ serifs=fonts;
+ await Promise.allSettled(fonts.map(async (font,i)=>{
+   const face=new FontFace('IndexSerif',font.bytes,{weight:i?'700':'400'});
+   document.fonts.add(await face.load());
+ }));
+ render();
+ download.disabled=false;
+});
+</script>
+</body>
+</html>

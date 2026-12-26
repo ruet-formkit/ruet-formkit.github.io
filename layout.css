@@ -439,7 +439,7 @@ body > *:not(.site-header):not(.site-footer):not(.sidebar-overlay):not(.mobile-s
    RESPONSIVE
    ============================================================ */
 /* Mobile: hide desktop nav, show hamburger */
-@media (max-width:900px) {
+@media (max-width:1100px) {
   .desktop-nav { display:none; }
   .hamburger   { display:flex; }
   /* Controls (theme toggle + hamburger) snap to far right */
