@@ -23,7 +23,7 @@ function readSerif(bytes, name) {
         break;
       }
     }
-    if(!/^TimesNewRomanPS(-Bold|-Italic)?MT$/.test(name))throw Error('Choose the regular, bold and optional italic Times New Roman TTF files.');
+    if(!/^TimesNewRomanPS(-Bold|-Italic)?MT$/.test(name))throw Error('Unexpected font family.');
   }
   const metric=p=>Math.round(view.getInt16(p)*1000/units);
   const last=u16(hhea+34)-1;
@@ -233,43 +233,38 @@ async function installPair(fonts,label){
 async function useTimes(bytes){
  const list=bytes.map(b=>readSerif(new Uint8Array(b)));
  const regular=list.find(x=>x.name==='TimesNewRomanPSMT'),bold=list.find(x=>x.name.includes('Bold')),italic=list.find(x=>x.name.includes('Italic'));
- if(!regular||!bold)throw Error('Select both regular and bold Times New Roman files.');
+ if(!regular||!bold)throw Error('Incomplete Times New Roman font pair.');
  await installPair(italic?[regular,bold,italic]:[regular,bold],'Times New Roman');
 }
-function installedTimes(){
- return window.queryLocalFonts({postscriptNames:['TimesNewRomanPSMT','TimesNewRomanPS-BoldMT','TimesNewRomanPS-ItalicMT']});
+// Optional publisher-provided URLs for licensed, embeddable Times New Roman
+// TTF files, ordered regular, bold, then optional italic.
+const timesURLs=[];
+async function fetchTypeface(urls){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),8000);
+ try{
+   return await Promise.all(urls.map(async url=>{
+     const res=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+     if(!res.ok)throw Error('Typeface unavailable');
+     return res.arrayBuffer();
+   }));
+ }finally{clearTimeout(timer);}
 }
 async function loadCVFonts(){
- const fallback=offlineSerifs.map((data,i)=>readSerif(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),i?'LiberationSerif-Bold':'LiberationSerif'));
- await installPair(fallback,'Liberation Serif · compatible fallback');
- const initial=fontVersion;
- // Automatically reuse local access only after the user has granted it.
- if(window.queryLocalFonts && navigator.permissions){
+ if(timesURLs.length>=2){
    try{
-     const permission=await navigator.permissions.query({name:'local-fonts'});
-     if(permission.state==='granted'){
-       const found=await installedTimes();
-       const bytes=await Promise.all(found.map(async f=>(await f.blob()).arrayBuffer()));
-       if(initial===fontVersion)await useTimes(bytes);
-       return;
-     }
-   }catch{}
- }
- // A site owner may configure licensed web fonts here. No personal data is fetched or sent.
- const hosted=[];
- if(hosted.length){
-   try{
-     const files=await Promise.all(hosted.map(async url=>(await fetch(url)).arrayBuffer()));
-     if(initial===fontVersion)await useTimes(files);
+     await useTimes(await fetchTypeface(timesURLs));
      return;
-   }catch{}
+   }catch{ /* Continue with the public Times-compatible source. */ }
  }
  try{
-   const fonts=await Promise.all(['Regular','Bold','Italic'].map(async style=>{
-     const res=await fetch('https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/tinos/Tinos-'+style+'.ttf',{credentials:'omit',referrerPolicy:'no-referrer'});
-     if(!res.ok)throw Error();
-     return readSerif(new Uint8Array(await res.arrayBuffer()),'Tinos-'+style);
-   }));
-   if(initial===fontVersion)await installPair(fonts,'Tinos · Times-compatible');
- }catch{ /* The bundled pair keeps offline export available. */ }
+   const styles=['Regular','Bold','Italic'];
+   const files=await fetchTypeface(styles.map(style=>
+     'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/tinos/Tinos-'+style+'.ttf'));
+   const fonts=files.map((buf,i)=>readSerif(new Uint8Array(buf),'Tinos-'+styles[i]));
+   await installPair(fonts,'Tinos · Times-compatible');
+ }catch{
+   const fonts=offlineSerifs.map((data,i)=>readSerif(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),i?'LiberationSerif-Bold':'LiberationSerif'));
+   await installPair(fonts,'Liberation Serif · offline');
+ }
 }

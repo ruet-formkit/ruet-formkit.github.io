@@ -50,7 +50,7 @@ const section=k=>({k,title:spec[k][0],hidden:k==='references',entries:[{}]});
 const blank=()=>({person:{},links:[],target:{},sections:Object.keys(spec).filter(k=>k!=='custom').map(section)});
 let data=blank(),active='',dirty=false,sheets=[],badLinks=[],badChars=[],missing='';
 const opened=new Set();
-const choices={'Experience level':['Student','Recent graduate','Experienced professional'],'Page preference':['Automatic (1–2 pages)','Aim for one page','Allow two pages'],'Work mode':['On-site','Hybrid','Remote'],'Status':['In preparation','Submitted','Accepted','In press','Published','Presented'],'Summary heading':['Professional Summary','Career Objective']};
+const choices={'Experience level':['Student','Recent graduate','Experienced professional'],'Page preference':['Automatic','Aim for one page','Aim for two pages'],'Work mode':['On-site','Hybrid','Remote'],'Status':['In preparation','Submitted','Accepted','In press','Published','Presented'],'Summary heading':['Professional Summary','Career Objective']};
 const multiline=['Job description','Summary','Responsibilities','Achievements','Personal contribution','Results','Activities and outcomes','Description','Text','Bullets','Skills','Methods','Relevant courses'];
 const hints={'Full name':'Your full name','Professional headline':'Mechanical Engineering Student','Phone':'+880…','Email':'name@example.com','Start date':'Jan 2025','End date':'Dec 2026 or Present','Expected graduation':'Dec 2028','GPA or CGPA':'3.65','Scale':'4.00','Skills':'SOLIDWORKS, AutoCAD, MATLAB','Category':'CAD and simulation','Degree or examination':'BSc, Diploma, HSC or SSC','Summary':'What have you done, and how does it fit the role?','Job description':'Paste the posting to compare relevant terms locally.','Achievements':'Reduced setup time by redesigning a fixture…','Title':'Enter title','Proficiency':'Native, professional working, B2…'};
 const bulletFields=['Responsibilities','Achievements','Personal contribution','Results','Activities and outcomes','Bullets'];
@@ -69,6 +69,10 @@ function fields(obj,keys){
      if(key==='Email')input.type='email';
      if(key==='Phone')input.type='tel';
      input.spellcheck=false;
+   }
+   if(key==='Page preference'){
+     if(obj[key]==='Automatic (1–2 pages)')obj[key]='Automatic';
+     if(obj[key]==='Allow two pages')obj[key]='Aim for two pages';
    }
    input.value=obj[key]||'';
    input.oninput=()=>{
@@ -267,8 +271,11 @@ function render(){
  const p=data.person,email=clean(p.Email),phone=clean(p.Phone);
  badChars=[...new Set(groups.flat().flatMap(t=>Array.from(t.value).filter(c=>!/\s/.test(c)&&!serifs[t.font||0].widths.has(c))))];
  missing=!clean(p['Full name'])?'Enter your full name.':!email&&!phone?'Add an email or phone number.':email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'Check the email address.':phone&&phone.replace(/\D/g,'').length<6?'Check the phone number.':'';
- const warning=sheets.length>2?'Over two pages. Hide older entries or shorten bullets before downloading.':badChars.length?'Unsupported characters in this font: '+badChars.slice(0,8).join(' '):badLinks.length?'Check this link: '+badLinks[0]:sheets.length===2&&data.target['Page preference']==='Aim for one page'?'For one page, shorten the summary or remove less relevant entries.':'';
- $('warning').textContent=warning;
+ const lengthWarning=sheets.length>2?'Your CV is '+sheets.length+' pages. Two pages or fewer is recommended. All pages will be included in the PDF.':'';
+ $('lengthNotice').textContent=lengthWarning;
+ const warning=badChars.length?'Unsupported characters in this font: '+badChars.slice(0,8).join(' '):badLinks.length?'Check this link: '+badLinks[0]:sheets.length===2&&data.target['Page preference']==='Aim for one page'?'For one page, shorten the summary or remove less relevant entries.':'';
+ $('warning').textContent=warning||lengthWarning;
+ $('previewTab').textContent=sheets.length>2?'Preview · '+sheets.length+' pages':'Live preview';
  $('count').textContent='A4 · '+sheets.length+(sheets.length===1?' page':' pages');
  if(groups.length)$('pages').replaceChildren(...sheets.map(pageSVG));
  else{
@@ -282,9 +289,10 @@ function render(){
 $('download').onclick=()=>{
  render();
  if(missing)return message(missing);
- if(sheets.length>2||badLinks.length||badChars.length)return message($('warning').textContent);
+ if(badLinks.length||badChars.length)return message($('warning').textContent);
  try{
    const a=el('a');a.href=URL.createObjectURL(makePDF(sheets));
+   if(sheets.length>2)message('Downloading all '+sheets.length+' pages.');
    a.download=(clean(data.person['Full name']).replace(/[^a-z0-9]+/gi,'-')||'My')+'-CV.pdf';
    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  }catch(e){message(e.message);}
@@ -374,27 +382,11 @@ $('info').onclick=()=>dialog('How to build your CV',...[
  '1. Enter a name and email or phone. All other fields are optional. Use Application details for private writing suggestions.',
  '2. Open a section to add entries. Use the arrows to move sections or entries. Uncheck Include in CV to hide a section without deleting it. References start hidden.',
  '3. Write one achievement per line. For example, “Designed a drill guide in SOLIDWORKS and checked alignment in 10 trials.” Use only facts you can verify.',
- '4. Review the live A4 pages. If you exceed two pages, remove less relevant material. Download PDF exports searchable text and clickable web links.',
+ '4. Review the live A4 pages. Two pages is a guideline. Longer CVs download in full. Download PDF exports searchable text and clickable web links.',
  '5. Remember this CV saves all fields locally, including private details. On your next visit type your name, email or phone, then select a match. Clear All lets you remove the active saved profile too.',
- '6. The preview shows the current typeface. Choose Font options for Times New Roman. English text is recommended. A warning identifies unsupported characters.',
+ '6. The preview shows the current typeface. Fonts load automatically without access to your device fonts. English text is recommended. A warning identifies unsupported characters.',
  'A simple layout helps automated readers. Hiring systems vary, so check the application preview before submitting.'
 ].map(s=>el('p',s)));
-$('fontOptions').onclick=()=>{
- const input=el('input');input.type='file';input.accept='.ttf';input.multiple=true;
- const status=el('p');
- async function apply(files){
-   try{await useTimes(await Promise.all(files.map(f=>f.arrayBuffer())));closeModal();message('Times New Roman applied.');}
-   catch(e){status.textContent=e.message;}
- }
- input.onchange=()=>apply([...input.files]);
- dialog('CV typeface',el('p','Select Times New Roman regular and bold together (times.ttf and timesbd.ttf). Include timesi.ttf for italic text. Use fonts you have permission to embed. They stay in this tab.'),input,status);
- if(window.queryLocalFonts)$('body').prepend(button('Use installed Times New Roman',async()=>{
-   try{
-     const list=await installedTimes();
-     await apply(await Promise.all(list.map(f=>f.blob())));
-   }catch{status.textContent='Installed fonts unavailable. Select the files below.';}
- },'primary'));
-};
 function setTab(preview){
  $('workspace').classList.toggle('show',preview);
  $('editTab').setAttribute('aria-pressed',!preview);$('previewTab').setAttribute('aria-pressed',preview);
@@ -403,4 +395,4 @@ $('editTab').onclick=()=>{setTab(false);window.scrollTo(0,0);};
 $('previewTab').onclick=()=>{setTab(true);window.scrollTo(0,0);};
 $('back').onclick=()=>window.scrollTo(0,0);
 contactUI();sectionsUI();
-loadCVFonts().catch(()=>message('Could not load document fonts. Check index-offline.js or use Font options.'));
+loadCVFonts().catch(()=>message('Could not load document fonts. Check index-offline.js.'));

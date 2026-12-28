@@ -18,6 +18,7 @@
   <div class="bar"><button id="clear">Clear All</button><button class="primary" id="download" disabled>↓ &nbsp; Download PDF</button></div>
  </div>
  <p class="notice"><b>N.B.</b> Your CV is built in this browser. Your entries are never sent to a server. If you save a draft, anyone using this browser profile could open it. Avoid saving on shared devices.</p>
+ <p id="lengthNotice" role="status" style="color:var(--red);font-weight:600"></p>
  <div class="switch"><button id="editTab" aria-pressed="true">Edit CV</button><button id="previewTab" aria-pressed="false">Live preview</button></div>
  <div id="workspace">
   <div class="editor">
@@ -33,7 +34,7 @@
   </div>
   <aside class="preview">
    <div class="bar"><h2>Live preview</h2><span id="count"></span></div>
-   <div id="fontBar" class="bar"><small id="fontStatus">Loading typeface…</small><button id="fontOptions">Font options</button></div>
+   <div id="fontBar" class="bar"><small id="fontStatus">Loading typeface…</small></div>
    <p id="warning" role="status"></p>
    <div id="pages" tabindex="0" aria-label="CV pages"></div>
    <div id="advice" aria-live="polite"></div>
@@ -45,7 +46,7 @@
 <div id="fk-footer"></div>
 <script src="layout.js" data-page="cv-generator"></script>
 <script src="index-offline.js"></script>
-<script src="cv-pdf.js"></script>
-<script src="cv.js"></script>
+<script src="cv-pdf.js?v=2"></script>
+<script src="cv.js?v=2"></script>
 </body>
 </html>
