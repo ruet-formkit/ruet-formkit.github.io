@@ -242,6 +242,7 @@ body {
 }
 
 /* ── Tool Cards ── */
+ .tools-grid > :last-child {grid-column:1/-1}
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -531,7 +532,7 @@ body {
 }
 </style>
 <!-- ══ SEO & Social Meta ══ -->
-<meta name="description" content="Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.">
+<meta name="description" content="Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, CV generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.">
 <meta name="keywords" content="RUET FormKit, RUET course registration, RUET exam application form, RUET CGPA calculator, RUET academic tools, Rajshahi University of Engineering Technology">
 <meta name="author" content="RUET FormKit">
 <meta name="robots" content="index, follow">
@@ -542,7 +543,7 @@ body {
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ruet-formkit.github.io/">
 <meta property="og:title" content="RUET FormKit — Free Academic Tools for RUET Students">
-<meta property="og:description" content="Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.">
+<meta property="og:description" content="Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, CV generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.">
 <meta property="og:image" content="https://ruet-formkit.github.io/favicon.png">
 <meta property="og:site_name" content="RUET FormKit">
 <meta property="og:locale" content="en_US">
@@ -551,7 +552,7 @@ body {
 <meta name="twitter:card" content="summary">
 <meta name="twitter:url" content="https://ruet-formkit.github.io/">
 <meta name="twitter:title" content="RUET FormKit — Free Academic Tools for RUET Students">
-<meta name="twitter:description" content="Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.">
+<meta name="twitter:description" content="Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, CV generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.">
 <meta name="twitter:image" content="https://ruet-formkit.github.io/favicon.png">
 
 <!-- Favicon -->
@@ -566,7 +567,7 @@ body {
   "@type": "WebSite",
   "name": "RUET FormKit — Free Academic Tools for RUET Students",
   "url": "https://ruet-formkit.github.io/",
-  "description": "Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.",
+  "description": "Free online tools for RUET students: course registration form generator, exam application form filler, lab index generator, CV generator, and CGPA calculator. Auto-fill, print-ready PDF, no sign-up required.",
   "potentialAction": {
     "@type": "SearchAction",
     "target": "https://ruet-formkit.github.io/?q={search_term_string}",
@@ -600,7 +601,7 @@ body {
     Free · No Login · Open Source
   </div>
   <h1>Academic Tools Built for <em>RUET Students</em></h1>
-  <p class="hero-sub">Generate official forms, calculate your CGPA, and manage academic paperwork — all in one modern & fast portal.</p>
+  <p class="hero-sub">Prepare academic forms, calculate your CGPA and build a CV for your next application.</p>
   <div class="hero-actions">
     <a href="course-registration.html" class="btn-hero-primary">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -613,7 +614,7 @@ body {
   </div>
   <div class="hero-stats">
     <div class="hero-stat">
-      <div class="hero-stat-num">4</div>
+      <div class="hero-stat-num">5</div>
       <div class="hero-stat-label">Academic Tools</div>
     </div>
     <div class="hero-stat-divider"></div>
@@ -638,7 +639,7 @@ body {
 <div class="section" id="tools">
   <div class="section-label">Tools</div>
   <h2 class="section-heading">Everything You Need in One Place</h2>
-  <p class="section-sub">Four purpose-built tools covering the most common academic paperwork tasks for RUET students.</p>
+  <p class="section-sub">Choose a tool to prepare your academic forms, calculate grades or build a CV.</p>
 
   <div class="tools-grid">
 
@@ -709,6 +710,24 @@ body {
         <span class="tool-tag">Date pickers</span>
         <span class="tool-tag">Live preview</span>
         <span class="tool-tag">A4 PDF</span>
+      </div>
+      <span class="tool-card-cta">
+        Open Tool
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </span>
+    </a>
+
+    <!-- CV Generator -->
+    <a href="cv-generator.html" class="tool-card card-accent-purple">
+      <div class="tool-card-icon icon-bg-purple">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="8" r="2.5"/><path d="M8 15q4-6 8 0M8 18h8"/></svg>
+      </div>
+      <div class="tool-card-title">ATS-Friendly CV Generator</div>
+      <div class="tool-card-desc">Create a one- or two-page CV with writing tips and a live preview. Save a draft in your browser and export a searchable A4 PDF.</div>
+      <div class="tool-card-tags">
+        <span class="tool-tag">Writing tips</span>
+        <span class="tool-tag">Live preview</span>
+        <span class="tool-tag">Selectable text</span>
       </div>
       <span class="tool-card-cta">
         Open Tool

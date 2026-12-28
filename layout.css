@@ -176,7 +176,7 @@ body > *:not(.site-header):not(.site-footer):not(.sidebar-overlay):not(.mobile-s
 }
 .nav-link {
   display: flex; align-items: center; gap: 6px;
-  padding: 7px 14px; border-radius: 10px;
+  padding: 7px 8px; border-radius: 10px;
   font-family: 'Space Grotesk',sans-serif;
   font-size: 13.5px; font-weight: 600;
   color: var(--nav-text);
@@ -439,7 +439,7 @@ body > *:not(.site-header):not(.site-footer):not(.sidebar-overlay):not(.mobile-s
    RESPONSIVE
    ============================================================ */
 /* Mobile: hide desktop nav, show hamburger */
-@media (max-width:1100px) {
+@media (max-width:1130px) {
   .desktop-nav { display:none; }
   .hamburger   { display:flex; }
   /* Controls (theme toggle + hamburger) snap to far right */

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATS-Friendly CV Generator | RUET FormKit</title>
+<meta name="description" content="Create a single-column, searchable A4 CV with live preview, optional saved profiles and practical writing tips.">
+<link rel="canonical" href="https://ruet-formkit.github.io/cv-generator.html">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="cv.css">
+</head>
+<body>
+<div id="fk-header"></div>
+<main>
+ <div class="bar intro">
+  <div><div class="bar"><h1>ATS-Friendly CV Generator</h1><button class="info" id="info" title="Instructions" aria-label="Instructions">i</button></div>
+   <p>Start with your name and an email or phone number. Everything else is optional.</p></div>
+  <div class="bar"><button id="clear">Clear All</button><button class="primary" id="download" disabled>↓ &nbsp; Download PDF</button></div>
+ </div>
+ <p class="notice"><b>N.B.</b> Your CV is built in this browser. Your entries are never sent to a server. If you save a draft, anyone using this browser profile could open it. Avoid saving on shared devices.</p>
+ <div class="switch"><button id="editTab" aria-pressed="true">Edit CV</button><button id="previewTab" aria-pressed="false">Live preview</button></div>
+ <div id="workspace">
+  <div class="editor">
+   <section class="storage">
+    <div class="bar"><label><input type="checkbox" id="remember"> Remember this CV</label><button id="profiles">Saved profiles</button></div>
+    <p id="saveStatus" role="status">Saving is off. Closing this tab will discard unsaved changes.</p>
+   </section>
+   <div id="contact"></div>
+   <div id="private"></div>
+   <div class="bar sectionTitle"><h2>CV sections</h2><button id="newSection">+ Custom section</button></div>
+   <div id="sections"></div>
+   <button id="back">↑ Back to top</button>
+  </div>
+  <aside class="preview">
+   <div class="bar"><h2>Live preview</h2><span id="count"></span></div>
+   <div id="fontBar" class="bar"><small id="fontStatus">Loading typeface…</small><button id="fontOptions">Font options</button></div>
+   <p id="warning" role="status"></p>
+   <div id="pages" tabindex="0" aria-label="CV pages"></div>
+   <div id="advice" aria-live="polite"></div>
+  </aside>
+ </div>
+ <div id="toast" role="alert" hidden></div>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="modalTitle"></h2><button id="close" aria-label="Close dialog">×</button></div><div id="body"></div></dialog>
+<div id="fk-footer"></div>
+<script src="layout.js" data-page="cv-generator"></script>
+<script src="index-offline.js"></script>
+<script src="cv-pdf.js"></script>
+<script src="cv.js"></script>
+</body>
+</html>
